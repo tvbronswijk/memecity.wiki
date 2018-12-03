@@ -86,15 +86,29 @@ namespace ecs {
 		struct EntityBuilder {
 			EntityBuilder(EntityManager &em);
 			const EntityBuilder& create_entity();
-			const EntityBuilder& with_component(...varargs);
+			const EntityBuilder& with_component<T>(...varargs);
 			Entity& get();
 		};
 	}
 };
 ```
+An EntityBuilder is a abstraction of composing the components of the entity. `create_entity` creates a new cached entity. While this means that a single EntityBuilder can be reused for multiple entities, this is not recommended. `with_component` calls [`add_component`](#add-component) with the cached [entity](#entity) as it's first parameter.
 
 ## Queries
 ### ComponentQuery
+```cpp
+namespace ecs::query {
+		class ComponentQuery<T> {
+			ComponentQuery(vector<T&> collection);
+			ComponentQuery<T> where(Predicate<T> predicate);
+			T* first(Predicate<T> predicate);
+			T* first();
+			std::vector<std::reference_wrapper<T>> to_vector();
+		};
+};
+```
+
+ComponentQuery is an abstraction of the `std::algorithm` library. The object wraps a collection of [Component](#component) references, and allows for [LINQ](https://nl.wikipedia.org/wiki/Language_Integrated_Query)-style querying, using lambda predicates.
 
 ## Eventing
 
