@@ -65,7 +65,7 @@ The EntityManager is the single owner of all [entities](#Entity), [components](#
 Create a new [entity](#Entity) with a unique ID (incrementing integers).
 #### create_component
 Create a new [component](#Component) of type `T`, where type `T` should be derived from [component](#Component). This function accepts a variable list of arguments, which should be the same as the constructor arguments of `T`.
-#### create_component
+#### create_system
 Create a new [system](#System) of type `T`, where type `T` should be derived from [system](#System). This function accepts a variable list of arguments, which should be the same as the constructor arguments of `T`. If `T` has any arguments, the [scope](#System-Scopes) should be explicitly stated (as the first argument). Otherwise, the [scope](#System-Scopes) defaults to `update`.
 #### get_entities
 Retrieve all [entities](#Entity).
@@ -119,16 +119,30 @@ Create a vector of the currently queried components.
 
 #### Predicate
 
-Predicate is a typealias for `std::function<bool(T&)>`. Any function matching the following signature can be passed as a ComponentQuery predicate:
-```cpp
-bool function<T>(T& component);
-```
+Predicate is a typealias for `std::function<bool(T&)>`.
 
 ## Eventing
 
 ### Event
+```cpp
+namespace ecs::eventing {
+		class Event<TEventArgs> {
+			virtual void bind(Subscriber s);
+			virtual void operator += (Subscriber s);
+			virtual void fire(EntityManager& em, TEventArgs ea);
+		};
+};
+```
+An event is an action that does need to happen every [System](#system) run cycle. Instead, depending on the state of components, subscribers get fired.
 
-
+#### bind
+Bind subscribes a function to the event. The `+=` operate is an alias for bind.
+#### fire
+Fire sends the TEventArgs to every subscriber.
+#### Subscriber
+Subscriber is a typealias for `std::function<void(EntityManager&, TEventArgs)>`.
+#### System Binding
+Because certain actions require dependencies, some subscribed functions are member functions of [systems](#system). To subscribe these, call the function `bind(event, system, function_pointer);`.
 
 ### EventArgs
 ```cpp
