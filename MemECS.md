@@ -1,7 +1,6 @@
-The MemECS is a simple abstraction of the [composite reuse principle](https://en.wikipedia.org/wiki/Composition_over_inheritance). 
-
 # ECS
 
+The MemECS is a simple abstraction of the [composite reuse principle](https://en.wikipedia.org/wiki/Composition_over_inheritance). 
 
 # Docs
 ## Core
@@ -9,13 +8,10 @@ The MemECS is a simple abstraction of the [composite reuse principle](https://en
 ```cpp
 namespace ecs {
 	struct Entity {
-	protected:
-		collection<Component> _components;
-	public:
 		int id;
 		Entity(int id);
-		bool has<Component>();
-		Component get<Component>();
+		bool has<T>();
+		Component& get<T>();
 	};
 }
 ```
@@ -25,8 +21,8 @@ Entities have a `has` and a `get` method to check for and retrieve [components](
 ```cpp
 namespace ecs {
 	struct Component {
-		Entity entity;
 		Component(Entity e);
+		Entity& entity();
 	};
 }
 ```
@@ -36,10 +32,7 @@ Component is an abstract base struct, to be derived by the using library/codebas
 ```cpp
 namespace ecs {
 	class System {	
-	public:
-		const enum Scope { draw, update };
-		System();
-		virtual void run(EntityManager em);
+		virtual void run(EntityManager &em);
 	};
 }
 ```
@@ -56,15 +49,14 @@ Systems are abstract base classes that deliver business logic to the ECS. Becaus
 ```cpp
 namespace ecs {	
 	class EntityManager {
-	public:
 		Entity create_entity();
-		T create_component<T>(Args&&... args);
-		T create_system<T>(System::Scope scope = System::update, Args&&... args);
-		collection<Entity> get_entities();
-		collection<Entity> get_entities_with_component<T>():
-		collection<T> get_components_of_type<T>();
+		T create_component<T>(...varargs);
+		T create_system<T>(System::Scope scope, ...varargs);
+		vector<Entity> get_entities();
+		vector<Entity> get_entities_with_component<T>():
+		vector<T> get_components_of_type<T>();
 		ComponentQuery<T> query<T>();
-		void update(System::Scope scope = System::update);
+		void update(System::Scope scope);
 	};
 }
 ```
@@ -92,11 +84,10 @@ Call `run` on all [systems](#System) within the scope. The default scope is `upd
 namespace ecs {
 	namespace builder {
 		struct EntityBuilder {
-			Entity entity;
-			EntityBuilder(EntityManager em) {};
-			EntityBuilder create_entity();
-			EntityBuilder with_component(Args&&... args);
-			Entity get();
+			EntityBuilder(EntityManager &em);
+			const EntityBuilder& create_entity();
+			const EntityBuilder& with_component(...varargs);
+			Entity& get();
 		};
 	}
 };
