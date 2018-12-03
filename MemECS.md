@@ -108,11 +108,33 @@ namespace ecs::query {
 };
 ```
 
-ComponentQuery is an abstraction of the `std::algorithm` library. The object wraps a collection of [Component](#component) references, and allows for [LINQ](https://nl.wikipedia.org/wiki/Language_Integrated_Query)-style querying, using lambda predicates.
+ComponentQuery is an abstraction of the `std::algorithm` library. The object wraps a collection of [Component](#component) references, and allows for [LINQ](https://nl.wikipedia.org/wiki/Language_Integrated_Query)-style querying, using (lambda) [predicates](#predicate).
+
+#### where
+Create a new ComponentQuery<T> with only the elements matching the predicate.
+#### first
+Return the first element of the current ComponentQuery<T>. Alternatively, return the first element of the current ComponentQuery<T> matching the [predicate](#predicate).
+#### to_vector
+Create a vector of the currently queried components.
+
+#### Predicate
+
+Predicate is a typealias for `std::function<bool(T&)>`. Any function matching the following signature can be passed as a ComponentQuery predicate:
+```cpp
+bool function<T>(T& component);
+```
 
 ## Eventing
 
 ### Event
 
-### EventArgs
 
+
+### EventArgs
+```cpp
+namespace ecs::eventing {
+		struct EventArgs {};
+};
+```
+
+An empty struct, for [events](#event) that do not wish to pass any parameters.
