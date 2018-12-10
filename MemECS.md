@@ -9,13 +9,14 @@ The MemECS is a simple abstraction of the [composite reuse principle](https://en
 namespace ecs {
 	struct Entity {
 		int id;
-		Entity(int id);
+                EntityType type;
+		Entity(int id, EntityType type);
 		bool has<T>();
 		Component& get<T>();
 	};
 }
 ```
-Entities have a `has` and a `get` method to check for and retrieve [components](#Component).
+Entities have a `has` and a `get` method to check for and retrieve [components](#Component). The type variable is used for sorting.
 
 ### Component
 ```cpp
@@ -49,14 +50,17 @@ Systems are abstract base classes that deliver business logic to the ECS. Becaus
 ```cpp
 namespace ecs {	
 	class EntityManager {
-		Entity create_entity();
-		T create_component<T>(...varargs);
-		T create_system<T>(System::Scope scope, ...varargs);
-		vector<Entity> get_entities();
-		vector<Entity> get_entities_with_component<T>():
-		vector<T> get_components_of_type<T>();
-		ComponentQuery<T> query<T>();
-		void update(System::Scope scope);
+                class EntityBuilder;
+
+		EntityBuilder create_entity();
+		T& create_component<T>(Entity& entity, ...varargs);
+		vector<Entity&> get_entities();
+                vector<Entity&> get_entities_by_type();
+		vector<Entity&> get_entities_with_component<T>():
+		vector<T&> get_components_of_type<T>();
+		Query<T> query_all_entities();
+		Query<T> query_entities(EntityType type);
+		Query<T> query_components<T>();
 	};
 }
 ```
@@ -73,8 +77,8 @@ Retrieve all [entities](#Entity).
 Retrieve all [entities](#Entity) with a component of type `T`. Uses `entity.has<T>` internally.
 #### get_components_of_type
 Retrieve all [components](#Component) of type `T`.
-#### query
-Expose a [query](#ComponentQuery) object on the collection of type `T`.
+#### query_*
+Expose a [query](#Query) object on the collection of type `T`.
 #### update
 Call `run` on all [systems](#System) within the scope. The default scope is `update`. 
 
@@ -95,7 +99,7 @@ namespace ecs {
 An EntityBuilder is a abstraction of composing the components of the entity. `create_entity` creates a new cached entity. While this means that a single EntityBuilder can be reused for multiple entities, this is not recommended. `with_component` calls [`add_component`](#add-component) with the cached [entity](#entity) as it's first parameter.
 
 ## Queries
-### ComponentQuery
+### Query
 ```cpp
 namespace ecs::query {
 		class ComponentQuery<T> {
